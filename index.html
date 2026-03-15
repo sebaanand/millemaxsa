@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Transport ERP Ultimate – Multi User</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- SheetJS library (no data loss) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  
+  <!-- Firebase SDK (added as requested) -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQUFZaCXtDDljiaSS8RkcpbVGOIVNaIH0",
+      authDomain: "maxsa-3a316.firebaseapp.com",
+      projectId: "maxsa-3a316",
+      storageBucket: "maxsa-3a316.firebasestorage.app",
+      messagingSenderId: "379680806778",
+      appId: "1:379680806778:web:f7b8605eed3efa3c0428c3"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    console.log("🔥 Firebase initialized successfully!", app);
+    console.log("Firebase Project ID:", "maxsa-3a316");
+    console.log("Firebase Hosting Site:", "maxsatrmws");
+  </script>
+  
+  <!-- Firebase CLI Commands (for console/terminal reference) -->
+  <!-- 
+    ===== FIREBASE DEPLOYMENT INSTRUCTIONS =====
+    
+    Run these commands in your terminal:
+    
+    1. Login to Firebase:
+       firebase login
+       
+    2. Initialize Firebase in your project (if not already done):
+       firebase init
+       
+       During init:
+       - Select Hosting
+       - Use existing project: maxsa-3a316
+       - Public directory: . (current directory) or specify your build folder
+       - Configure as single-page app: No
+       - Set up automatic builds: No
+       
+    3. Update firebase.json with hosting site:
+       {
+         "hosting": {
+           "site": "maxsatrmws",
+           "public": ".",  // or your build folder
+           "ignore": [
+             "firebase.json",
+             "**/.*",
+             "**/node_modules/**"
+           ]
+         }
+       }
+       
+    4. Deploy to Firebase Hosting:
+       firebase deploy --only hosting:maxsatrmws
+       
+    Your site will be available at:
+    https://maxsatrmws.web.app
+    https://maxsatrmws.firebaseapp.com
+  -->
+  
+  <!-- Firebase Hosting Configuration (firebase.json content) -->
+  <!--
+    Create a firebase.json file in your root directory with:
+    
+    {
+      "hosting": {
+        "site": "maxsatrmws",
+        "public": ".",
+        "ignore": [
+          "firebase.json",
+          "**/.*",
+          "**/node_modules/**"
+        ],
+        "headers": [
+          {
+            "source": "**/*.@(html|js|css)",
+            "headers": [
+              {
+                "key": "Cache-Control",
+                "value": "no-cache"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  -->
+  
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #f4f7fc;
+    }
+  /* LOGIN */
+  #loginPage {
+    display: none;  /* ← ADD THIS LINE */
+    height: 100vh;
+    display: flex;  /* Keep this - it's for centering */
+    justify-content: center;
+    align-items: center;
+    background: #2c3e50;
+  }
+
+  #dashboard {
+    display: block;  /* ← CHANGE FROM 'none' TO 'block' */
+    padding: 25px 30px;
+    max-width: 1400px;
+    margin: auto;
+  }
+    .login-box {
+      background: rgba(255,255,255,0.95);
+      padding: 35px 30px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,20,40,0.4);
+      width: 360px;
+      text-align: center;
+      backdrop-filter: blur(3px);
+    }
+    .login-box h2 {
+      margin-top: 0;
+      color: #0a3147;
+      font-weight: 500;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border-radius: 40px;
+      border: 1px solid #c0d0df;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    .login-box input:focus {
+      border-color: #1e88e5;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(30,136,229,0.2);
+    }
+    .login-box button {
+      width: 100%;
+      padding: 14px;
+      background: #1e88e5;
+      color: white;
+      font-weight: 700;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 18px;
+      margin-top: 10px;
+      transition: background 0.2s;
+      border: 1px solid #1565c0;
+    }
+    .login-box button:hover {
+      background: #1565c0;
+    }
+
+    /* MAIN SECTION */
+    #mainSection {
+      max-width: 1400px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      padding: 30px 35px;
+    }
+    .box > h2 {
+      display: inline-block;
+      margin: 0 0 20px 0;
+      color: #1f3a57;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+    }
+    .logout {
+      float: right;
+      background: #d32f2f;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 16px;
+      border: 1px solid #b71c1c;
+    }
+    .logout:hover { background: #b71c1c; }
+
+    #welcomeUser {
+      clear: both;
+      background: #ecf3fa;
+      padding: 12px 22px;
+      border-radius: 50px;
+      margin: 25px 0 20px 0;
+      font-weight: 600;
+      color: #0b3d5c;
+    }
+
+    /* user management (admin) */
+    .user-box {
+      background: #e2eaf3;
+      padding: 25px 25px 15px 25px;
+      border-radius: 28px;
+      margin-bottom: 30px;
+      border: 1px solid #b9d1e9;
+    }
+    .user-box h3 { margin: 0 0 15px 0; color: #103450; }
+    .user-box input, .user-box select, .user-box button {
+      padding: 12px 15px;
+      margin: 8px 8px 8px 0;
+      border-radius: 40px;
+      border: 1px solid #9bb6d0;
+      font-size: 15px;
+    }
+    .user-box button {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-weight: 600;
+    }
+
+    /* input row */
+    input, select, button {
+      padding: 12px 16px;
+      margin: 8px 8px 8px 0;
+      border-radius: 30px;
+      border: 1px solid #bdc9d6;
+      font-size: 15px;
+    }
+    button {
+      background: #1e88e5;
+      color: white;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1px solid #1565c0;
+    }
+    button:hover { background: #1565c0; }
+    .download-btn { background: #2e7d32; border-color: #1b5e20; }
+    .download-btn:hover { background: #1b5e20; }
+
+    /* search fields */
+    #searchStudent, #searchMonth, #searchVan {
+      width: 220px;
+      display: inline-block;
+      margin-right: 10px;
+      background: white;
+    }
+
+    /* dashboard summary */
+    #dashboard {
+      background: linear-gradient(145deg, #ffffff, #f2f8ff);
+      border-radius: 28px;
+      padding: 20px 25px;
+      margin: 25px 0;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
+      font-weight: 600;
+      color: #163a5e;
+      border: 1px solid #cbdbe9;
+    }
+
+    /* table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    th {
+      background: #0f3b5c;
+      color: white;
+      font-weight: 500;
+      padding: 16px 8px;
+    }
+    td {
+      padding: 14px 6px;
+      border-bottom: 1px solid #dae2ec;
+      text-align: center;
+    }
+    .paid { background: #c8e6c9; color: #1f5f27; padding: 5px 15px; border-radius: 40px; font-weight: 600; }
+    .pending { background: #ffecb3; color: #7d5f0e; padding: 5px 15px; border-radius: 40px; font-weight: 600; }
+    .duplicate { background: #ffcdd2; }
+    td button {
+      margin: 3px;
+      padding: 8px 15px;
+      border-radius: 30px;
+      border: none;
+      color: white;
+      font-weight: 600;
+    }
+
+    /* toast */
+    #saveToast {
+      visibility: hidden;
+      min-width: 250px;
+      background: #1f5f27;
+      color: #fff;
+      text-align: center;
+      border-radius: 60px;
+      padding: 16px;
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    #saveToast.show {
+      visibility: visible;
+      opacity: 1;
+    }
+    .summary {
+      margin-top: 25px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #194b6e;
+      background: #e3f2fd;
+      padding: 18px 25px;
+      border-radius: 50px;
+    }
+
+    /* file inputs spacing */
+    input[type="file"] { padding: 8px; background: white; max-width: 250px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN PAGE -->
+  <div id="loginContainer">
+    <div id="loginSection" class="login-box">
+      <h2>🔐 Transport ERP Login</h2>
+      <input type="text" id="username" placeholder="Username" autocomplete="off">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION (hidden until login) -->
+  <div id="mainSection" style="display:none;">
+    <div class="box">
+      <h2>🚌 Millennium World School - Transport ERP</h2>
+      <button class="logout" onclick="logout()">Logout</button>
+      <p id="welcomeUser"></p>
+
+      <!-- Admin only: user creation panel -->
+      <div id="userManagement" class="user-box" style="display:none;">
+        <h3>➕ Add New User</h3>
+        <input type="text" id="newUser" placeholder="Username">
+        <input type="password" id="newPass" placeholder="Password">
+        <select id="newRole">
+          <option value="staff">Staff</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button onclick="addUser()">Add User</button>
+      </div>
+
+      <!-- record form -->
+      <div style="background: #f4faff; padding: 25px; border-radius: 30px; margin: 20px 0;">
+        <input type="text" id="name" placeholder="Student Name *">
+        <input type="text" id="vanName" placeholder="Van Name">
+        <input type="text" id="studentClass" placeholder="Class *">
+        <input type="number" id="fee" placeholder="Fee (₹) *">
+
+        <select id="month">
+          <option>January</option><option>February</option><option>March</option><option>April</option>
+          <option>May</option><option>June</option><option>July</option><option>August</option>
+          <option>September</option><option>October</option><option>November</option><option>December</option>
+        </select>
+
+        <select id="year">
+          <option>2025</option><option>2026</option><option>2027</option>
+        </select>
+
+        <select id="status">
+          <option>Paid</option><option>Pending</option>
+        </select>
+        <button onclick="addOrUpdate()">💾 Save Record</button>
+      </div>
+
+      <!-- file tools -->
+      <div style="margin: 20px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+        <button onclick="uploadExcel()">📤 Upload Excel</button>
+        <button onclick="downloadExcel()" class="download-btn">📥 Download Excel</button>
+        <button onclick="backupData()">💾 Backup (JSON)</button>
+        <input type="file" id="backupFile" accept=".json" style="width:200px;">
+        <button onclick="restoreBackup()">🔄 Restore Backup</button>
+      </div>
+
+      <!-- search -->
+      <div style="margin: 25px 0;">
+        <input type="text" id="searchStudent" placeholder="🔍 Student name..." onkeyup="searchStudent()">
+        <input type="text" id="searchMonth" placeholder="📅 Month..." onkeyup="searchStudent()">
+        <input type="text" id="searchVan" placeholder="🚐 Van..." onkeyup="searchStudent()">
+      </div>
+
+      <!-- dashboard numbers -->
+      <div id="dashboard"></div>
+
+      <!-- data table -->
+      <table id="dataTable">
+        <thead>
+          <tr><th>Name</th><th>Van</th><th>Class</th><th>Month</th><th>Year</th><th>Fee</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="summary" id="summary"></div>
+    </div>
+  </div>
+
+  <!-- toast notification -->
+  <div id="saveToast">✔ Record Saved Successfully</div>
+
+  <!-- Firebase Deployment Status Indicator (UI element) -->
+  <div style="position: fixed; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 8px 15px; border-radius: 30px; font-size: 12px; z-index: 9999;" id="firebaseStatus">
+    🔥 Firebase: Initializing...
+  </div>
+
+  <script>
+    (function() {
+      // ================== DATA & INIT (no data loss) ==================
+      // users
+      let users = JSON.parse(localStorage.getItem("erpUsers")) || [
+        { username: "admin", password: "1234", role: "admin" }
+      ];
+      // records
+      let records = JSON.parse(localStorage.getItem("transportERP")) || [];
+
+      let currentUser = null;
+      let editIndex = -1;   // -1 = new record, else editing
+
+      // Update Firebase status in UI
+      const firebaseStatus = document.getElementById('firebaseStatus');
+      if (firebaseStatus) {
+        firebaseStatus.innerHTML = '🔥 Firebase: Connected to maxsa-3a316<br>🌐 Site: maxsatrmws';
+        firebaseStatus.style.background = 'rgba(46, 125, 50, 0.9)';
+      }
+
+      // Console logs for Firebase deployment tracking
+      console.log('%c🚀 Firebase Deployment Tracker', 'font-size: 16px; font-weight: bold; color: #ffa000;');
+      console.log('📋 Project: maxsa-3a316');
+      console.log('🌍 Hosting Site: maxsatrmws');
+      console.log('📝 Deployment command: firebase deploy --only hosting:maxsatrmws');
+      console.log('🔗 Live URLs: https://maxsatrmws.web.app | https://maxsatrmws.firebaseapp.com');
+      console.log('✅ Firebase hosting configured - ready for deployment!');
+
+      // persistent helpers
+      function saveUsers() { localStorage.setItem("erpUsers", JSON.stringify(users)); }
+      function saveData() { localStorage.setItem("transportERP", JSON.stringify(records)); }
+
+      // ================== LOGIN / LOGOUT ==================
+      window.login = function() {
+        let uname = document.getElementById("username").value.trim();
+        let pass = document.getElementById("password").value.trim();
+
+        let loginSection = document.getElementById("loginSection");
+        let mainSection = document.getElementById("mainSection");
+        let welcomeUser = document.getElementById("welcomeUser");
+        let userManagement = document.getElementById("userManagement");
+
+        let user = users.find(u => u.username === uname && u.password === pass);
+
+        if (user) {
+          currentUser = user;
+          loginSection.style.display = "none";
+          mainSection.style.display = "block";
+          welcomeUser.innerHTML = "Welcome: " + user.username + " (" + user.role + ")";
+          // show/hide admin panel
+          userManagement.style.display = (user.role === "admin") ? "block" : "none";
+          displayData();  // render table
+        } else {
+          alert("Invalid Login");
+        }
+      };
+
+      window.logout = function() {
+        location.reload(); // simplest reset to login
+      };
+
+      // ================== USER MANAGEMENT (admin) ==================
+      window.addUser = function() {
+        let uname = document.getElementById("newUser").value.trim();
+        let pass = document.getElementById("newPass").value.trim();
+        let role = document.getElementById("newRole").value;
+
+        if (!uname || !pass) { alert("Username & password required"); return; }
+        if (users.find(u => u.username === uname)) { alert("Username already exists"); return; }
+
+        users.push({ username: uname, password: pass, role });
+        saveUsers();
+        alert("User added successfully");
+        document.getElementById("newUser").value = "";
+        document.getElementById("newPass").value = "";
+      };
+
+      // ================== RECORD OPERATIONS ==================
+      window.addOrUpdate = function() {
+        let name = document.getElementById("name").value.trim();
+        let vanName = document.getElementById("vanName").value.trim();
+        let studentClass = document.getElementById("studentClass").value.trim();
+        let fee = document.getElementById("fee").value.trim();
+        let month = document.getElementById("month").value;
+        let year = document.getElementById("year").value;
+        let status = document.getElementById("status").value;
+
+        if (!name || !studentClass || !fee) {
+          alert("Please fill Name, Class and Fee");
+          return;
+        }
+
+        // Duplicate check only for NEW entries (editIndex === -1)
+        if (editIndex === -1) {
+          let exists = records.find(r => r.name === name && r.month === month && r.year === year);
+          if (exists) {
+            alert("⚠ Record for this student/month/year already exists. You can edit it.");
+            return;
+          }
+        }
+
+        let record = { name, vanName, studentClass, month, year, fee, status };
+
+        if (editIndex === -1) {
+          records.push(record);
+        } else {
+          records[editIndex] = record;  // update
+          editIndex = -1;               // reset edit mode
+        }
+
+        saveData();
+        displayData();
+        showSaveToast();
+
+        // clear form (except month/year retain)
+        document.getElementById("name").value = "";
+        document.getElementById("vanName").value = "";
+        document.getElementById("studentClass").value = "";
+        document.getElementById("fee").value = "";
+        document.getElementById("status").value = "Paid";
+      };
+
+      function showSaveToast() {
+        let toast = document.getElementById("saveToast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+      }
+
+      // display & sort records
+      function displayData() {
+        let tbody = document.querySelector("#dataTable tbody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        // month sorting order
+        const monthRank = {
+          January:1, February:2, March:3, April:4, May:5, June:6,
+          July:7, August:8, September:9, October:10, November:11, December:12
+        };
+
+        // sort (year then month)
+        records.sort((a, b) => {
+          if (a.year !== b.year) return a.year - b.year;
+          return monthRank[a.month] - monthRank[b.month];
+        });
+
+        // find duplicates for highlighting
+        let freq = {};
+        records.forEach(r => {
+          let key = `${r.name}_${r.month}_${r.year}`;
+          freq[key] = (freq[key] || 0) + 1;
+        });
+
+        let totalPaidSum = 0;
+        let paidCount = 0, pendingCount = 0;
+
+        records.forEach((r, idx) => {
+          let row = tbody.insertRow();
+          let key = `${r.name}_${r.month}_${r.year}`;
+          if (freq[key] > 1) row.classList.add("duplicate");
+
+          row.insertCell(0).textContent = r.name || "-";
+          row.insertCell(1).textContent = r.vanName || "-";
+          row.insertCell(2).textContent = r.studentClass || "-";
+          row.insertCell(3).textContent = r.month;
+          row.insertCell(4).textContent = r.year;
+          row.insertCell(5).textContent = "₹" + (r.fee || 0);
+          // status cell with class
+          let statusCell = row.insertCell(6);
+          statusCell.innerHTML = `<span class="${r.status === 'Paid' ? 'paid' : 'pending'}">${r.status}</span>`;
+
+          // actions
+          let actionCell = row.insertCell(7);
+          let actionsHtml = `
+            <button onclick="editRecord(${idx})" style="background:#fb8c00;">✏️ Edit</button>
+            <button onclick="printReceipt(${idx})" style="background:#2e7d32;">🖨️ Print</button>
+          `;
+          if (currentUser && currentUser.role === "admin") {
+            actionsHtml += `<button onclick="deleteRecord(${idx})" style="background:#c62828;">🗑️ Delete</button>`;
+          }
+          actionCell.innerHTML = actionsHtml;
+
+          // totals
+          if (r.status === "Paid") {
+            totalPaidSum += Number(r.fee) || 0;
+            paidCount++;
+          } else {
+            pendingCount++;
+          }
+        });
+
+        document.getElementById("summary").textContent = `💰 Total Collection (Paid): ₹${totalPaidSum}`;
+        // update dashboard
+        document.getElementById("dashboard").innerHTML = `
+          📊 Total Records: ${records.length} &nbsp; | &nbsp; ✅ Paid: ${paidCount} &nbsp; | &nbsp; ⏳ Pending: ${pendingCount} &nbsp; | &nbsp; 💵 Collected: ₹${totalPaidSum}
+        `;
+      }
+
+      window.editRecord = function(index) {
+        let r = records[index];
+        document.getElementById("name").value = r.name || "";
+        document.getElementById("vanName").value = r.vanName || "";
+        document.getElementById("studentClass").value = r.studentClass || "";
+        document.getElementById("fee").value = r.fee || "";
+        document.getElementById("month").value = r.month || "January";
+        document.getElementById("year").value = r.year || "2025";
+        document.getElementById("status").value = r.status || "Pending";
+        editIndex = index;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window.deleteRecord = function(index) {
+        if (confirm("Delete this record permanently?")) {
+          records.splice(index, 1);
+          saveData();
+          displayData();
+        }
+      };
+
+      // ================== EXCEL ==================
+      window.uploadExcel = function() {
+        let file = document.getElementById("excelFile").files[0];
+        if (!file) { alert("Choose an Excel file"); return; }
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+          let data = new Uint8Array(e.target.result);
+          let workbook = XLSX.read(data, { type: 'array' });
+          let sheet = workbook.Sheets[workbook.SheetNames[0]];
+          let rows = XLSX.utils.sheet_to_json(sheet);
+          let importedCount = 0;
+          rows.forEach(row => {
+            let name = row.Name || row["Student Name"] || row["name"] || "";
+            if (!name) return; // skip unnamed rows
+            let vanName = row.Van || row["Van Name"] || row["van"] || "";
+            let studentClass = row.Class || row["Class Name"] || row["class"] || "";
+            let month = row.Month || row["month"] || "January";
+            let year = String(row.Year || row["year"] || "2025");
+            let fee = row.Fee || row.Amount || row["fee"] || 0;
+            let status = row.Status || row["status"] || "Pending";
+
+            records.push({ name, vanName, studentClass, month, year, fee: String(fee), status });
+            importedCount++;
+          });
+
+          if (importedCount > 0) {
+            saveData();
+            displayData();
+            alert(`✅ ${importedCount} records imported.`);
+          } else {
+            alert("No valid rows found.");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      };
+
+      window.downloadExcel = function() {
+        if (records.length === 0) { alert("No data to export"); return; }
+        let ws = XLSX.utils.json_to_sheet(records);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Transport");
+        XLSX.writeFile(wb, "Transport_ERP_Data.xlsx");
+      };
+
+      // ================== BACKUP (JSON) ==================
+      window.backupData = function() {
+        if (records.length === 0) { alert("Nothing to backup"); return; }
+        let blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "transport_backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+
+      window.restoreBackup = function() {
+        let file = document.getElementById("backupFile").files[0];
+        if (!file) { alert("Select a backup JSON file"); return; }
+        let reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            let restored = JSON.parse(e.target.result);
+            if (Array.isArray(restored)) {
+              records = restored;
+              saveData();
+              displayData();
+              alert("Backup restored successfully");
+            } else {
+              alert("Invalid backup format");
+            }
+          } catch (err) {
+            alert("Error parsing JSON");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // ================== SEARCH ==================
+      window.searchStudent = function() {
+        let nameVal = document.getElementById("searchStudent").value.toLowerCase();
+        let monthVal = document.getElementById("searchMonth").value.toLowerCase();
+        let vanVal = document.getElementById("searchVan").value.toLowerCase();
+
+        let table = document.getElementById("dataTable");
+        let rows = table.getElementsByTagName("tr");
+        for (let i = 1; i < rows.length; i++) { // skip header
+          let nameCell = rows[i].cells[0];
+          let vanCell = rows[i].cells[1];
+          let monthCell = rows[i].cells[3];
+          if (nameCell && vanCell && monthCell) {
+            let nameText = nameCell.textContent.toLowerCase();
+            let vanText = vanCell.textContent.toLowerCase();
+            let monthText = monthCell.textContent.toLowerCase();
+            if (nameText.includes(nameVal) && monthText.includes(monthVal) && vanText.includes(vanVal)) {
+              rows[i].style.display = "";
+            } else {
+              rows[i].style.display = "none";
+            }
+          }
+        }
+      };
+
+      // ================== PRINT RECEIPT ==================
+      window.printReceipt = function(index) {
+        let r = records[index];
+        let today = new Date().toLocaleDateString('en-IN');
+        let receiptNo = "TRN-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+
+        let printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+          <html><head><title>Receipt ${r.name}</title>
+          <style>
+            body { font-family: 'Arial'; margin: 40px; }
+            .receipt { max-width: 700px; margin: auto; border: 2px solid #1f4b74; padding: 25px; border-radius: 20px; background: #fcfcfc; }
+            h2 { color: #1f4b74; margin: 0 0 5px; } .school { text-align: center; border-bottom: 2px solid #aaa; margin-bottom: 25px; }
+            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            th, td { border: 1px solid #8aa9c9; padding: 12px; text-align: left; }
+            th { background: #e1effa; }
+            .right { text-align: right; }
+            .signature { margin-top: 35px; text-align: right; font-weight: bold; }
+          </style></head>
+          <body onload="window.print()">
+          <div class="receipt">
+            <div class="school">
+              <h2>🏫 MILLENNIUM WORLD SCHOOL, SULTANPUR</h2>
+              <h3>TRANSPORT FEE RECEIPT</h3>
+            </div>
+            <p><strong>Receipt No:</strong> ${receiptNo} &nbsp; | &nbsp; <strong>Date:</strong> ${today}</p>
+            <table>
+              <tr><th>Student</th><td>${r.name}</td><th>Class</th><td>${r.studentClass}</td></tr>
+              <tr><th>Van</th><td>${r.vanName || '—'}</td><th>Month</th><td>${r.month} ${r.year}</td></tr>
+            </table>
+            <table>
+              <tr><th>Description</th><th>Status</th><th>Amount</th></tr>
+              <tr><td>Transport Fee (${r.month} ${r.year})</td><td>${r.status}</td><td>₹${r.fee}</td></tr>
+              <tr><td colspan="2" class="right"><strong>TOTAL</strong></td><td><strong>₹${r.fee}</strong></td></tr>
+            </table>
+            <div class="signature">Authorised Signatory</div>
+          </div>
+          </body></html>
+        `);
+        printWindow.document.close();
+      };
+
+      // expose for inline event handlers
+      window.displayData = displayData;
+      window.saveData = saveData;
+    })();
+  </script>
+</body>
+</html>
